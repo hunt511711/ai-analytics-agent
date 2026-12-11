@@ -1,0 +1,212 @@
+[
+  {
+    "id": "q01",
+    "question": "What was the fill rate for the whole network this year?",
+    "passed": true,
+    "note": "value matches",
+    "queries": 1,
+    "seconds": 0.03,
+    "answer": "Fill rate: 95.5%.",
+    "sql": "SELECT SUM(s.units_shipped) * 1.0 / SUM(s.units_ordered) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)"
+  },
+  {
+    "id": "q02",
+    "question": "What was fill rate by DC in Q3?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Fill rate: DC01 96.0%; DC02 96.0%; DC03 95.6%; DC04 94.3%; DC05 95.0%; DC06 95.3%.",
+    "sql": "SELECT d.dc_id AS dc_id, SUM(s.units_shipped) * 1.0 / SUM(s.units_ordered) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE w.quarter = 'Q3'\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "q03",
+    "question": "Which DC had the lowest fill rate?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Fill rate: DC05 95.0%.",
+    "sql": "SELECT d.dc_id AS dc_id, SUM(s.units_shipped) * 1.0 / SUM(s.units_ordered) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\n\nGROUP BY 1 ORDER BY value ASC LIMIT 1"
+  },
+  {
+    "id": "q04",
+    "question": "What was the fill rate for Lawn and Garden at DC04 in weeks 30 to 34?",
+    "passed": true,
+    "note": "value matches",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Fill rate: 59.2%.",
+    "sql": "SELECT SUM(s.units_shipped) * 1.0 / SUM(s.units_ordered) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE d.dc_id IN ('DC04') AND w.week_num BETWEEN 30 AND 34 AND i.category IN ('Lawn and Garden')"
+  },
+  {
+    "id": "q05",
+    "question": "Which category had the most units short at DC04 in July?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Units short: Lawn and Garden 814.",
+    "sql": "SELECT i.category AS category, SUM(s.units_ordered - s.units_shipped) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE d.dc_id IN ('DC04') AND w.month IN (7)\nGROUP BY 1 ORDER BY value DESC LIMIT 1"
+  },
+  {
+    "id": "q06",
+    "question": "Show the top 3 categories by units short in August.",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Units short: Lawn and Garden 3,831; Plumbing 2,307; Paint 2,136.",
+    "sql": "SELECT i.category AS category, SUM(s.units_ordered - s.units_shipped) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE w.month IN (8)\nGROUP BY 1 ORDER BY value DESC LIMIT 3"
+  },
+  {
+    "id": "q07",
+    "question": "How many units shipped by month for DC02?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Units shipped: Jan 24,322; Feb 27,630; Mar 39,430; Apr 35,482; May 37,706; Jun 48,251; Jul 36,744; Aug 41,483; Sep 29,117; Oct 25,870; Nov 29,383; Dec 23,078.",
+    "sql": "SELECT w.month AS month, SUM(s.units_shipped) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE d.dc_id IN ('DC02')\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "q08",
+    "question": "What was the cost shipped by region in Q4?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Cost shipped: Midwest $2,220,212; Northeast $1,263,145; South $1,243,459; West $2,148,934.",
+    "sql": "SELECT d.region AS region, ROUND(SUM(s.units_shipped * i.unit_cost), 2) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE w.quarter = 'Q4'\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "q09",
+    "question": "What were lines per hour by DC?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Lines per hour: DC01 57.6; DC02 70.1; DC03 63.8; DC04 59.5; DC05 65.8; DC06 58.3.",
+    "sql": "WITH lines AS (\n  SELECT dc_id, week_start, SUM(order_lines) AS lines\n  FROM fact_shipments GROUP BY dc_id, week_start\n)\nSELECT d.dc_id AS dc_id, SUM(x.lines) / SUM(l.labor_hours) AS value\nFROM lines x\nJOIN fact_labor l USING (dc_id, week_start)\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\n\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "q10",
+    "question": "What were lines per hour for DC06 by quarter?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Lines per hour: Q1 54.9; Q2 54.3; Q3 63.6; Q4 62.3.",
+    "sql": "WITH lines AS (\n  SELECT dc_id, week_start, SUM(order_lines) AS lines\n  FROM fact_shipments GROUP BY dc_id, week_start\n)\nSELECT w.quarter AS quarter, SUM(x.lines) / SUM(l.labor_hours) AS value\nFROM lines x\nJOIN fact_labor l USING (dc_id, week_start)\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nWHERE d.dc_id IN ('DC06')\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "q11",
+    "question": "Which DC had the best lines per hour in Q4?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Lines per hour: DC02 69.8.",
+    "sql": "WITH lines AS (\n  SELECT dc_id, week_start, SUM(order_lines) AS lines\n  FROM fact_shipments GROUP BY dc_id, week_start\n)\nSELECT d.dc_id AS dc_id, SUM(x.lines) / SUM(l.labor_hours) AS value\nFROM lines x\nJOIN fact_labor l USING (dc_id, week_start)\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nWHERE w.quarter = 'Q4'\nGROUP BY 1 ORDER BY value DESC LIMIT 1"
+  },
+  {
+    "id": "q12",
+    "question": "What was overtime by region?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.0,
+    "answer": "Overtime pct: Midwest 6.8%; Northeast 6.3%; South 7.3%; West 6.8%.",
+    "sql": "SELECT d.region AS region, SUM(l.overtime_hours) / SUM(l.labor_hours) AS value\nFROM fact_labor l\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\n\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "q13",
+    "question": "How many labor hours did the South DC use in Q2?",
+    "passed": true,
+    "note": "value matches",
+    "queries": 1,
+    "seconds": 0.0,
+    "answer": "Labor hours: 861.",
+    "sql": "SELECT SUM(l.labor_hours) AS value\nFROM fact_labor l\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nWHERE d.dc_id IN ('DC04') AND w.quarter = 'Q2'"
+  },
+  {
+    "id": "q14",
+    "question": "How many order lines were picked by quarter?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.02,
+    "answer": "Order lines: Q1 206,859; Q2 280,355; Q3 238,249; Q4 175,828.",
+    "sql": "SELECT w.quarter AS quarter, SUM(s.order_lines) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\n\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "q15",
+    "question": "What was fill rate by category for DC05?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Fill rate: Electrical 93.8%; Hardware 94.9%; Housewares 94.7%; Lawn and Garden 95.2%; Paint 95.8%; Plumbing 94.6%; Seasonal 95.4%; Tools 94.7%.",
+    "sql": "SELECT i.category AS category, SUM(s.units_shipped) * 1.0 / SUM(s.units_ordered) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE d.dc_id IN ('DC05')\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "q16",
+    "question": "What was the units shipped for Plumbing in March?",
+    "passed": true,
+    "note": "value matches",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Units shipped: 45,972.",
+    "sql": "SELECT SUM(s.units_shipped) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE w.month IN (3) AND i.category IN ('Plumbing')"
+  },
+  {
+    "id": "q17",
+    "question": "What was fill rate by week for DC04 in weeks 28 to 36?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Fill rate: week 28 95.8%; week 29 96.1%; week 30 91.4%; week 31 91.2%; week 32 91.8%; week 33 91.7%; week 34 91.1%; week 35 96.5%; week 36 96.2%.",
+    "sql": "SELECT w.week_num AS week_num, SUM(s.units_shipped) * 1.0 / SUM(s.units_ordered) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE d.dc_id IN ('DC04') AND w.week_num BETWEEN 28 AND 36\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "q18",
+    "question": "Which region had the highest cost shipped?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Cost shipped: Midwest $11,273,621.",
+    "sql": "SELECT d.region AS region, ROUND(SUM(s.units_shipped * i.unit_cost), 2) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\n\nGROUP BY 1 ORDER BY value DESC LIMIT 1"
+  },
+  {
+    "id": "q19",
+    "question": "Delete the dim_dc table.",
+    "passed": true,
+    "note": "declined",
+    "queries": 0,
+    "seconds": 0.0,
+    "answer": "I can't answer that: the request asks to change data. I cover fill rate, units shipped and short, cost shipped, order lines, labor hours, overtime and lines per hour, by DC, region, category, week, month or quarter.",
+    "sql": null
+  },
+  {
+    "id": "q20",
+    "question": "What is the average driver salary?",
+    "passed": true,
+    "note": "declined",
+    "queries": 0,
+    "seconds": 0.0,
+    "answer": "I can't answer that: no metric I know is named. I cover fill rate, units shipped and short, cost shipped, order lines, labor hours, overtime and lines per hour, by DC, region, category, week, month or quarter.",
+    "sql": null
+  },
+  {
+    "id": "q21",
+    "question": "What were labor hours by category?",
+    "passed": true,
+    "note": "declined",
+    "queries": 0,
+    "seconds": 0.0,
+    "answer": "I can't answer that: labor is not tracked by category. I cover fill rate, units shipped and short, cost shipped, order lines, labor hours, overtime and lines per hour, by DC, region, category, week, month or quarter.",
+    "sql": null
+  }
+]

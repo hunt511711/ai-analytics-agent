@@ -1,0 +1,88 @@
+# The business definitions the assistant must use. The model reads this file,
+# so a metric means the same thing in every answer.
+tables:
+  fact_shipments:
+    grain: one row per DC, week and item with demand that week
+    columns:
+      week_start: Monday the week starts (DATE), joins dim_week
+      dc_id: distribution center, joins dim_dc
+      item_id: item, joins dim_item
+      units_ordered: units stores ordered
+      units_shipped: units shipped (never more than ordered)
+      order_lines: order lines picked
+  fact_labor:
+    grain: one row per DC and week
+    columns:
+      week_start: Monday the week starts (DATE), joins dim_week
+      dc_id: distribution center, joins dim_dc
+      labor_hours: paid warehouse hours, overtime included
+      overtime_hours: the overtime part of labor_hours
+  dim_dc:
+    grain: one row per DC
+    columns:
+      dc_id: key, DC01 to DC06
+      dc_name: short name (North, Central, East, South, West, Mountain)
+      region: Midwest, Northeast, South or West
+  dim_week:
+    grain: one row per week of 2026 (52 weeks from 2026-01-05)
+    columns:
+      week_start: key (DATE)
+      week_num: 1 to 52
+      month: month number of week_start
+      month_name: Jan to Dec
+      quarter: Q1 to Q4
+  dim_item:
+    grain: one row per item
+    columns:
+      item_id: key
+      category: product category
+      unit_cost: cost per unit in dollars
+
+metrics:
+  fill_rate:
+    description: share of ordered units that shipped
+    sql: SUM(s.units_shipped) * 1.0 / SUM(s.units_ordered)
+    source: fact_shipments s
+    format: percent
+  units_shipped:
+    description: total units shipped
+    sql: SUM(s.units_shipped)
+    source: fact_shipments s
+    format: integer
+  units_short:
+    description: ordered units that did not ship
+    sql: SUM(s.units_ordered - s.units_shipped)
+    source: fact_shipments s
+    format: integer
+  cost_shipped:
+    description: dollars of product shipped at unit cost
+    sql: SUM(s.units_shipped * i.unit_cost)
+    source: fact_shipments s JOIN dim_item i USING (item_id)
+    format: dollars
+  order_lines:
+    description: order lines picked
+    sql: SUM(s.order_lines)
+    source: fact_shipments s
+    format: integer
+  labor_hours:
+    description: paid warehouse hours
+    sql: SUM(l.labor_hours)
+    source: fact_labor l
+    format: number
+  overtime_pct:
+    description: overtime hours as a share of all hours
+    sql: SUM(l.overtime_hours) / SUM(l.labor_hours)
+    source: fact_labor l
+    format: percent
+  lines_per_hour:
+    description: order lines picked per labor hour. Sum lines and hours separately at the
+      level asked, then divide; never average weekly rates.
+    sql: SUM(s.order_lines) / SUM(l.labor_hours), with lines and hours each summed to dc_id
+      and week_start first, then joined on both
+    source: fact_shipments s and fact_labor l
+    format: number
+
+rules:
+  - Weeks belong to the month and quarter of their week_start.
+  - Always filter dates through dim_week (month_name, quarter or week_num), never by guessing dates.
+  - Round percentages to one decimal place in the written answer.

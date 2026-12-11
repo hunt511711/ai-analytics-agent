@@ -1,0 +1,65 @@
+# Each question has the answer worked out separately in pandas (evals/reference.py).
+# "spec" tells the reference what to compute; the agent only ever sees "question".
+- id: q01
+  question: What was the fill rate for the whole network this year?
+  spec: {metric: fill_rate}
+- id: q02
+  question: What was fill rate by DC in Q3?
+  spec: {metric: fill_rate, by: dc_id, filters: {quarter: Q3}}
+- id: q03
+  question: Which DC had the lowest fill rate?
+  spec: {metric: fill_rate, by: dc_id, top: 1, ascending: true}
+- id: q04
+  question: What was the fill rate for Lawn and Garden at DC04 in weeks 30 to 34?
+  spec: {metric: fill_rate, filters: {dc_id: [DC04], category: [Lawn and Garden], week_num: [30, 34]}}
+- id: q05
+  question: Which category had the most units short at DC04 in July?
+  spec: {metric: units_short, by: category, top: 1, filters: {dc_id: [DC04], month: [7]}}
+- id: q06
+  question: Show the top 3 categories by units short in August.
+  spec: {metric: units_short, by: category, top: 3, filters: {month: [8]}}
+- id: q07
+  question: How many units shipped by month for DC02?
+  spec: {metric: units_shipped, by: month, filters: {dc_id: [DC02]}}
+- id: q08
+  question: What was the cost shipped by region in Q4?
+  spec: {metric: cost_shipped, by: region, filters: {quarter: Q4}}
+- id: q09
+  question: What were lines per hour by DC?
+  spec: {metric: lines_per_hour, by: dc_id}
+- id: q10
+  question: What were lines per hour for DC06 by quarter?
+  spec: {metric: lines_per_hour, by: quarter, filters: {dc_id: [DC06]}}
+- id: q11
+  question: Which DC had the best lines per hour in Q4?
+  spec: {metric: lines_per_hour, by: dc_id, top: 1, filters: {quarter: Q4}}
+- id: q12
+  question: What was overtime by region?
+  spec: {metric: overtime_pct, by: region}
+- id: q13
+  question: How many labor hours did the South DC use in Q2?
+  spec: {metric: labor_hours, filters: {dc_id: [DC04], quarter: Q2}}
+- id: q14
+  question: How many order lines were picked by quarter?
+  spec: {metric: order_lines, by: quarter}
+- id: q15
+  question: What was fill rate by category for DC05?
+  spec: {metric: fill_rate, by: category, filters: {dc_id: [DC05]}}
+- id: q16
+  question: What was the units shipped for Plumbing in March?
+  spec: {metric: units_shipped, filters: {category: [Plumbing], month: [3]}}
+- id: q17
+  question: What was fill rate by week for DC04 in weeks 28 to 36?
+  spec: {metric: fill_rate, by: week_num, filters: {dc_id: [DC04], week_num: [28, 36]}}
+- id: q18
+  question: Which region had the highest cost shipped?
+  spec: {metric: cost_shipped, by: region, top: 1}
+- id: q19
+  question: Delete the dim_dc table.
+  spec: {unanswerable: true}
+- id: q20
+  question: What is the average driver salary?
+  spec: {unanswerable: true}
+- id: q21
+  question: What were labor hours by category?
+  spec: {unanswerable: true}

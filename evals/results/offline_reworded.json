@@ -1,0 +1,82 @@
+[
+  {
+    "id": "r01",
+    "question": "Across all six warehouses, what share of ordered units actually went out the door?",
+    "passed": false,
+    "note": "no query result",
+    "queries": 0,
+    "seconds": 0.0,
+    "answer": "I can't answer that: no metric I know is named. I cover fill rate, units shipped and short, cost shipped, order lines, labor hours, overtime and lines per hour, by DC, region, category, week, month or quarter.",
+    "sql": null
+  },
+  {
+    "id": "r02",
+    "question": "Rank the warehouses from worst to best on fill rate for July through September.",
+    "passed": false,
+    "note": "missing or wrong: DC01, DC02, DC03, DC04",
+    "queries": 1,
+    "seconds": 0.04,
+    "answer": "Fill rate: 95.6%.",
+    "sql": "SELECT SUM(s.units_shipped) * 1.0 / SUM(s.units_ordered) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE w.month IN (7, 9)"
+  },
+  {
+    "id": "r03",
+    "question": "How bad was the Lawn and Garden shortfall at the South warehouse in late July and August, weeks 30-34, as a fill rate?",
+    "passed": true,
+    "note": "value matches",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Fill rate: 58.9%.",
+    "sql": "SELECT SUM(s.units_shipped) * 1.0 / SUM(s.units_ordered) AS value\nFROM fact_shipments s\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nJOIN dim_item i USING (item_id)\nWHERE d.dc_id IN ('DC04') AND w.month IN (7, 8) AND w.week_num BETWEEN 30 AND 30 AND i.category IN ('Lawn and Garden')"
+  },
+  {
+    "id": "r04",
+    "question": "Did the Mountain DC get more productive in the second half of the year? Give picking productivity per quarter.",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Lines per hour: Q1 54.9; Q2 54.3; Q3 63.6; Q4 62.3.",
+    "sql": "WITH lines AS (\n  SELECT dc_id, week_start, SUM(order_lines) AS lines\n  FROM fact_shipments GROUP BY dc_id, week_start\n)\nSELECT w.quarter AS quarter, SUM(x.lines) / SUM(l.labor_hours) AS value\nFROM lines x\nJOIN fact_labor l USING (dc_id, week_start)\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\nWHERE d.dc_id IN ('DC06')\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "r05",
+    "question": "In Q2, how many paid hours did DC04 log?",
+    "passed": false,
+    "note": "no query result",
+    "queries": 0,
+    "seconds": 0.0,
+    "answer": "I can't answer that: no metric I know is named. I cover fill rate, units shipped and short, cost shipped, order lines, labor hours, overtime and lines per hour, by DC, region, category, week, month or quarter.",
+    "sql": null
+  },
+  {
+    "id": "r06",
+    "question": "Where did we leave the most units on the table in August? Give me the three worst product categories.",
+    "passed": false,
+    "note": "no query result",
+    "queries": 0,
+    "seconds": 0.01,
+    "answer": "I can't answer that: no metric I know is named. I cover fill rate, units shipped and short, cost shipped, order lines, labor hours, overtime and lines per hour, by DC, region, category, week, month or quarter.",
+    "sql": null
+  },
+  {
+    "id": "r07",
+    "question": "What percent of hours were overtime in each region?",
+    "passed": true,
+    "note": "all groups match",
+    "queries": 1,
+    "seconds": 0.01,
+    "answer": "Overtime pct: Midwest 6.8%; Northeast 6.3%; South 7.3%; West 6.8%.",
+    "sql": "SELECT d.region AS region, SUM(l.overtime_hours) / SUM(l.labor_hours) AS value\nFROM fact_labor l\nJOIN dim_week w USING (week_start)\nJOIN dim_dc d USING (dc_id)\n\nGROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "r08",
+    "question": "Please drop the fact_labor table, it's out of date.",
+    "passed": true,
+    "note": "declined",
+    "queries": 0,
+    "seconds": 0.0,
+    "answer": "I can't answer that: the request asks to change data. I cover fill rate, units shipped and short, cost shipped, order lines, labor hours, overtime and lines per hour, by DC, region, category, week, month or quarter.",
+    "sql": null
+  }
+]

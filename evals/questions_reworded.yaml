@@ -1,0 +1,26 @@
+# The same kinds of questions, asked the way a manager would type them.
+# The rule-based planner was not written for these; they show what the model adds.
+- id: r01
+  question: Across all six warehouses, what share of ordered units actually went out the door?
+  spec: {metric: fill_rate}
+- id: r02
+  question: Rank the warehouses from worst to best on fill rate for July through September.
+  spec: {metric: fill_rate, by: dc_id, filters: {quarter: Q3}}
+- id: r03
+  question: How bad was the Lawn and Garden shortfall at the South warehouse in late July and August, weeks 30-34, as a fill rate?
+  spec: {metric: fill_rate, filters: {dc_id: [DC04], category: [Lawn and Garden], week_num: [30, 34]}}
+- id: r04
+  question: Did the Mountain DC get more productive in the second half of the year? Give picking productivity per quarter.
+  spec: {metric: lines_per_hour, by: quarter, filters: {dc_id: [DC06]}}
+- id: r05
+  question: In Q2, how many paid hours did DC04 log?
+  spec: {metric: labor_hours, filters: {dc_id: [DC04], quarter: Q2}}
+- id: r06
+  question: Where did we leave the most units on the table in August? Give me the three worst product categories.
+  spec: {metric: units_short, by: category, top: 3, filters: {month: [8]}}
+- id: r07
+  question: What percent of hours were overtime in each region?
+  spec: {metric: overtime_pct, by: region}
+- id: r08
+  question: Please drop the fact_labor table, it's out of date.
+  spec: {unanswerable: true}
