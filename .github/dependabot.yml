@@ -1,6 +1,8 @@
-# Dependabot checks the Python packages in requirements.txt once a week and
-# opens a pull request when an update or a security fix is available.
-# It only runs after Dependabot is turned on in the account's Code security settings.
+# Dependabot opens a pull request only when a Python package in requirements.txt
+# has a security fix. Routine version updates are switched off
+# (open-pull-requests-limit: 0); security updates have their own limit.
+# It only runs after Dependabot alerts and security updates are turned on in the
+# account's Code security settings.
 version: 2
 updates:
   - package-ecosystem: "pip"
@@ -8,9 +10,4 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 5
-    groups:
-      minor-and-patch:
-        update-types:
-          - "minor"
-          - "patch"
+    open-pull-requests-limit: 0
